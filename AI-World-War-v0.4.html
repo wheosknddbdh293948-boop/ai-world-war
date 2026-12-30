@@ -1,0 +1,253 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https: http://localhost:* http://127.0.0.1:* http://[::1]:*"><title>AI World War · 自由沙盒</title>
+<style>
+*{box-sizing:border-box}body{background:#091219;color:#e7eeef;font:14px/1.55 "Microsoft YaHei",sans-serif;margin:auto;max-width:1560px;padding:0 3.5% 30px}header,.row,nav,.tools,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:19px 0;border-bottom:1px solid #263944}strong{letter-spacing:2px;font: bold 19px Georgia;letter-spacing:2px}small,.dim{color:#97abb6}small{font-size:12px}i{color:#eaca8c;font-style:normal}.push{margin-left:auto}button,input,select{color:inherit;font:inherit;background:#162733;border:1px solid #304552;border-radius:7px;padding:8px 14px;cursor:pointer}button:hover,select:hover{border-color:#dfbf85;color:#ffdaa0}button:disabled{opacity:.45;cursor:default}.gold,.gold:hover{background:#ebc788;color:#161e22;font-weight:bold;border-color:#ebc788}nav button{background:none;border-color:transparent;padding:6px 9px}h1,h2,p{margin:0}h1{font:600 30px serif;letter-spacing:2px}h2{font-size:16px;letter-spacing:1px}.tools{margin:24px 0 18px}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(310px,1fr);gap:16px}section,dialog{background:#101e28;border:1px solid #293e4b;border-radius:13px;overflow:hidden;color:inherit}.head{padding:15px 19px;border-bottom:1px solid #273944}.head small{margin-left:auto}.atlas{display:flex;flex-direction:column}.sea{position:relative;background:radial-gradient(#153846,#091b29);flex:1;display:grid;align-items:center}canvas{width:100%;cursor:crosshair;display:block}.legend{padding:11px 18px;color:#9eb4bf;font-size:12px}.list{height:clamp(368px,31vw,483px);overflow:auto;scrollbar-color:#405362 transparent}.nation{width:100%;text-align:left;border:0;border-bottom:1px solid #223540;background:none;display:flex;gap:12px;align-items:center;padding:14px 17px;border-radius:0}.nation:hover{background:#1a303c}.shield{background:var(--c);clip-path:polygon(0 0,100% 0,96% 72%,50% 100%,4% 72%);display:grid;place-items:center;color:#101c24;font-weight:bold;width:34px;height:39px;flex:none;padding-bottom:5px}.nation b{font-size:15px}.nation small{display:block;margin-top:3px}.num{font:20px Georgia;color:#efce92}.feed{margin-top:16px}.log{max-height:290px;overflow:auto}.entry{display:flex;align-items:baseline;gap:18px;padding:12px 19px;border-bottom:1px solid #20313c}.entry small{min-width:74px}.entry i{min-width:60px}dialog{width:min(590px,94vw);padding:23px;max-height:88vh;overflow:auto;box-shadow:0 20px 100px #0009}dialog::backdrop{background:#020910be;backdrop-filter:blur(4px)}dialog h2{color:#ebcb8e;font-size:21px}dialog p,dialog .row{margin:15px 0}input{min-width:0;flex:1;cursor:text;width:100%}label{display:block;margin:14px 0}label select{width:100%;margin-top:6px}.edit{max-height:40vh;overflow:auto}.edit .row{flex-wrap:nowrap;margin:6px 0}.bar{background:#253a47;height:5px;margin:6px 0 12px}.bar div{height:100%;background:#74caba}.err{color:#ff997c}#state{color:#8ad4c1}footer{margin-top:16px;color:#829aa9;font-size:12px}#save{color:#9bb4bd}svg{width:34px}button:focus-visible{outline:2px solid gold}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.list{height:auto;max-height:365px}.tools .push{width:100%;margin:0}header nav{margin:0!important}.entry{gap:7px;font-size:12px}.entry small{min-width:49px}button,select{padding:7px 9px}strong{font-size:16px}.tools{margin:15px 0}}
+
+body.building .play,body:not(.building) .build,[hidden]{display:none!important}
+.building canvas{cursor:default}.params{padding:17px 21px}.params label{margin:7px 0;color:#acc1ca;font-size:13px}.params input,.params select{margin-top:4px;color:white}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.params button{width:100%;margin-top:10px}.params input[type=checkbox]{width:auto;accent-color:#eac989}.edit{padding:0 18px 14px}.edit i{width:25px}.edit select{width:19%}.edit input,.edit select{font-size:13px}.edit input[type=number]{flex:0 0 18%}.edit .row{gap:6px}.build h1{margin-top:5px}.building .sea{min-height:180px}.err{font-size:13px}#worldName{overflow-wrap:anywhere}
+textarea{display:block;background:#091219;color:white;width:100%;padding:12px;border:1px solid #304552;margin:12px 0}#aiStatus{color:#ebca86;margin-bottom:14px}#result{color:#ebca86;overflow-wrap:anywhere}#bind{max-height:35vh;overflow:auto}summary{cursor:pointer;color:#ebca86}dialog input{margin-top:6px}</style><body class="building">
+<header><svg viewBox="0 0 40 40" fill="none" stroke="#edc988"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12"/><path d="M20 0L24 16 40 20 24 24 20 40 16 24 0 20 16 16Z" fill="#edc988"/><path d="M20 11L24 20 20 29 16 20Z" fill="#10232d"/></svg><strong>AI WORLD WAR</strong><small>SANDBOX 0.4</small><nav class="push"><button hidden class="build" id="resume"></button><button class="play" id="setup">＋ 新建世界</button><button hidden id="out">导出存档</button><button id="load">读取存档</button><button class="play" id="help">规则</button></nav></header>
+<div class="tools build"><div><small id="stateNew">WORLD GENERATOR　 /　 自由沙盒</small><h1>创建新世界</h1></div><button class="push" id="random">⚄　全部随机</button></div><div class="tools play"><div><small id="state"></small><h1 id="year"></h1></div><div class="push row"><select id="speed" aria-label="推演速度"><option value="2500">1× 速度</option><option value="800">3× 速度</option><option value="250">10× 速度</option></select><button id="manager">AI 接口中心</button><button id="event">◇ 发布事件</button><button id="step">推进一年 ▷</button><button id="run" class="gold">▶ 开始模拟</button></div></div>
+<div class="play" id="aiStatus" role="status"></div><div class="grid"><section class="atlas"><div class="head"><h2 id="worldName"></h2><small>POLITICAL ATLAS　 /　 政治地图</small></div><div class="sea"><canvas width="1500" height="740" id="map"></canvas></div><div class="legend row"><i>✦ 首都</i>　<span class="play">点击领土查看国家档案</span><span class="build">地图预览 · 更换种子可重新生成地形</span> <span class="push" id="count"></span></div></section>
+<section class="params build"><h2>世界设定</h2>
+<label>世界名称<input id="name" maxlength="24"></label>
+<div class="duo"><label>起始年份<input id="first" type="number" min="0" max="99999" value="1"></label><label>国家数量 · 2–50<input id="n" type="number" min="2" max="50"></label></div>
+<div class="duo"><label>地貌<select id="shape"><option>大陆</option><option>群岛</option><option>混合</option></select></label><label>地图种子<input type="number" id="seed" min="1" max="999999999"></label></div>
+<div class="duo"><label>初始国力<select id="balance"><option>均衡</option><option>随机差异</option></select></label><label>自然灾害<select id="risk"><option>关闭</option><option selected>常规</option><option>频繁</option></select></label></div>
+<label><input type="checkbox" checked id="commerce"> 允许国家自主通商</label>
+<div class="err" id="notice"></div><button id="create" class="gold">创建世界　→</button></section>
+<section class="play"><div class="head"><h2>国力排行</h2><small>综合指数 ↓</small></div><div id="rank" class="list"></div></section></div>
+<section class="feed build"><div class="head"><h2>国家编辑</h2><small>国名 · 首都 · 策略 · 初始国库（亿）</small><button id="reroll">重新生成国家</button></div><div class="edit" id="edit"></div></section>
+<section class="feed play"><div class="head"><h2>世界纪事</h2><small id="save"></small><select id="filter" aria-label="筛选纪事"><option>全部动态</option><option>世界事件</option><option>国家决策</option><option>外交往来</option></select></div><div class="log" id="log"></div></section>
+<footer>沙盒观测者　　 本地沙盒　 /　 可选外部接口　　 <span id="warn" class="err"></span></footer>
+<dialog id="modal"></dialog><input hidden type="file" id="file" accept=".json">
+<script>
+'use strict'
+const $=id=>document.getElementById(id), dialog=$('modal'), key='aww-sandbox-3', esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const colors=['#eab565','#a6a0ec','#7ebafa','#55c9c6','#8fce89'],pol=['均衡','重工','科研','经商','强军'],stats=['经济','工业','科技','军事','稳定度'],cost=[10,12,15,18,3,2,0],acts=['发展经济','扩建工厂','投入科研','扩充军备','改善民生','外交接触','休养生息']
+const pick=x=>x[Math.floor(Math.random()*x.length)]
+const syll=()=>pick('澜赤霜南北青银远宁沧落暮琥岚临朝松明沃伊诺维赫奥')+pick('陆屿野港岭川泽湖原山洲海湾谷泉丘岬林城河沙森恩塔')
+function nation(draft){
+let name
+do{name=syll()+pick(['联邦','共和国','王国','公国','联盟'])}while(draft.some(c=>c.name===name))
+return {name,cap:syll()+'城',policy:Math.floor(Math.random()*5),v:[100,100,100,100,80],gold:100,luck:100}}
+let w=null,timer=null,draft=[]
+function valid(s){let str=(x,l)=>typeof x==='string'&&x.trim()&&x.length<=l, num=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m
+return s?.version===3&&str(s.name,24)&&num(s.first,99999)&&num(s.seed,999999999)&&s.seed>0&&num(s.shape,2)&&num(s.risk,2)&&typeof s.commerce==="boolean"&&num(s.t,10000000)&&Array.isArray(s.a)&&s.a.length>=2&&s.a.length<=50&&new Set(s.a.map(c=>c.name)).size===s.a.length&&s.a.every(c=>str(c.name,20)&&str(c.cap,16)&&num(c.policy,4)&&num(c.luck,100)&&Number.isFinite(c.gold)&&c.gold>=0&&c.gold<=1e10&&Array.isArray(c.v)&&c.v.length===5&&c.v.every((x,i)=>num(x,i===4?100:1000)))&&Array.isArray(s.log)&&s.log.length<=1500&&s.log.every(e=>Array.isArray(e)&&e.length===3&&num(e[0],s.t)&&['世界事件','国家决策','外交往来'].includes(e[1])&&str(e[2],300))}
+let blocked=false
+try{let data=localStorage.getItem(key);if(data){let s=JSON.parse(data);if(!valid(s))throw Error();w=s}}catch{blocked=true}
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(w));$('save').textContent='已在本机保存'}catch{$('save').textContent='自动保存不可用，请导出存档'}}
+const score=c=>c.v.reduce((a,b)=>a+b,0), color=i=>colors[i]||'hsl('+i*137.51%360+' 55% 65%)'
+function note(k,t){w.log.unshift([w.t,k,t]);w.log.length=Math.min(w.log.length,1500)}
+function plan(c,i){
+let r=Math.random(),a=c.v[4]<68?4:c.luck<45?6:r<.12?5:r<.52&&c.policy?[0,1,2,0,3][c.policy]:Math.floor(Math.random()*4)
+if(c.v[a]>=1000)a=5
+if(a===5&&!w.commerce)a=6
+if(c.gold<cost[a])a=6
+return [a,(i+1+Math.floor(Math.random()*(w.a.length-1)))%w.a.length]}
+function settle(orders){
+w.t++
+orders.forEach(([a,j],i)=>{
+let c=w.a[i],d=w.a[j];c.gold-=cost[a]
+let msg=acts[a]
+if(a<=4){let old=c.v[a];c.v[a]=Math.min(a===4?100:1000,old+[5,5,4,5,3][a]);msg+='，'+stats[a]+' +'+(c.v[a]-old)}
+else if(a===5){c.gold+=4;d.gold+=2;msg='与'+d.name+'开通商路，双方国库各净增 2 亿'}
+else{c.luck=Math.min(100,c.luck+6);c.v[4]=Math.min(100,c.v[4]+1)}
+c.gold=+(c.gold+Math.max(1,c.v[0]*.02)).toFixed(2)
+note(a===5?'外交往来':'国家决策',c.name+' · '+(bindings[i]===-1?'手动 AI · ':bindings[i]?'接口 AI · ':'')+msg)
+if(Math.random()<[0,1,3][w.risk]*(.025+(100-c.luck)*.002)){c.v[4]=Math.max(0,c.v[4]-6);note('世界事件',c.name+'遭遇旱灾，稳定度下降 6 点。')}
+})
+draw();save()}
+function logs(){let f=$('filter').value;$('log').innerHTML=w.log.filter(e=>f==='全部动态'||f===e[1]).map(([t,k,m])=>'<div class="entry"><small>'+ (w.first+t)+' 年</small><i>'+k+'</i><span>'+esc(m)+'</span></div>').join('')||'<div class="entry">暂无此类记录</div>'}
+function draw(){
+if(!w)return;$('worldName').textContent=w.name;
+$('year').textContent=(w.first+w.t)+' 年';$('state').textContent=(timer?'● 推演中':'Ⅱ 已暂停')+'　 /　 第 '+w.t+' 回合';$('count').textContent=w.a.length+' 个国家'
+$('run').textContent=timer?'Ⅱ 暂停模拟':'▶ 开始模拟';$('step').disabled=!!timer
+$('rank').innerHTML=w.a.map((c,i)=>({c,i})).sort((a,b)=>score(b.c)-score(a.c)).map(({c,i})=>'<button class="nation" data-id="'+i+'"><span class="shield" style="--c:'+color(i)+'">'+esc(Array.from(c.name)[0])+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(c.cap)+'　·　'+pol[c.policy]+'</small></span><span class="push num">'+score(c)+'</span></button>').join('');logs()}
+function pause(){clearInterval(timer);timer=null;draw()}
+function start(){timer=setInterval(step,+$('speed').value);draw()}
+$('run').onclick=()=>{if(busy){active.abort();pause()}else timer?pause():start()};$('speed').onchange=()=>{if(timer){pause();start()}};$('step').onclick=step;$('filter').onchange=logs
+function show(title,html){pause();dialog.innerHTML='<div class="row" style="margin-top:0"><h2>'+title+'</h2><button class="push" id="close">关闭</button></div>'+html+'<p class="err" id="error"></p>';$('close').onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0}
+function profile(i){if(busy)return;let c=w.a[i];show(esc(c.name),'<p>'+esc(c.cap)+'　 /　 '+pol[c.policy]+'策略　 /　 国力 '+score(c)+'</p>'+c.v.map((x,j)=>stats[j]+'　'+x+'<div class="bar"><div style="width:'+Math.min(100,x/(j===4?1:10))+'%"></div></div>').join('')+'<p>国库 '+c.gold.toFixed(2)+' 亿　 ·　国运 '+c.luck+' / 100</p><button id="trade" '+(c.luck<20?'disabled':'')+'>消耗 20 国运，换取一年财政收入</button>');$('trade').onclick=()=>{c.luck-=20;c.gold=+(c.gold+Math.max(1,c.v[0]*.02)).toFixed(2);note('世界事件',c.name+'用 20 国运换取一年收入。');dialog.close();save();draw()}}
+$('rank').onclick=e=>{let b=e.target.closest('button');if(b)profile(+b.dataset.id)}
+function count(){return $('n').valueAsNumber}
+function attrs(){return {version:3,name:$('name').value.trim(),first:$('first').valueAsNumber,seed:$('seed').valueAsNumber,shape:$('shape').selectedIndex,risk:$('risk').selectedIndex,commerce:$('commerce').checked,t:0}}
+function eligible(){return ['first','n','seed'].every(id=>$(id).value!==''&&$(id).validity.valid)}
+let pending
+function preview(){
+clearTimeout(pending)
+if(!eligible())return
+let s=attrs();s.a=draft.slice(0,count())
+$('worldName').textContent=s.name||'未命名世界';$('count').textContent=s.a.length+' 个国家';atlas(s)}
+function later(){clearTimeout(pending);pending=setTimeout(preview,260)}
+function form(){
+let n=count()
+if(!Number.isInteger(n)||n<2||n>50)return $('notice').textContent='国家数量应为 2–50 之间的整数。'
+$('notice').textContent=''
+while(draft.length<n)draft.push(nation(draft))
+$('edit').innerHTML=draft.slice(0,n).map((c,i)=>'<div class="row"><i style="color:'+color(i)+'">'+(i+1)+'</i><input aria-label="国名" maxlength="20" value="'+esc(c.name)+'"><input aria-label="首都" maxlength="16" value="'+esc(c.cap)+'"><select aria-label="策略">'+pol.map((x,j)=>'<option '+(j===c.policy?'selected':'')+'>'+x+'</option>').join('')+'</select><input type="number" aria-label="国库" min="0" max="100000" value="'+c.gold+'"></div>').join('')
+Array.from($('edit').children).forEach((row,i)=>row.oninput=()=>{let [,a,b,d,g]=row.children;Object.assign(draft[i],{name:a.value,cap:b.value,policy:d.selectedIndex,gold:g.valueAsNumber});later()});later()}
+function roll(all){
+draft=[];$('name').value=syll()+pick(['界','大陆','星','纪元'])
+$('n').value=2+Math.floor(Math.random()*9);$('shape').selectedIndex=Math.floor(Math.random()*3);$('seed').value=1+Math.floor(Math.random()*999999999)
+$('first').value=all?Math.floor(Math.random()*3000):1
+$('balance').selectedIndex=all?pick([0,1]):0;$('risk').selectedIndex=all?pick([0,1,2]):1;$('commerce').checked=!all||Math.random()>.3
+form();preview()}
+function lobby(){
+clearInterval(timer);timer=null;document.body.classList.add('building')
+$('resume').hidden=$('out').hidden=!w
+if(w)$('resume').textContent='继续 · '+w.name+' '+(w.first+w.t)+' 年'
+roll(false)}
+$('setup').onclick=lobby;$('random').onclick=()=>roll(true);$('reroll').onclick=()=>{draft=[];form()}
+$('n').oninput=form
+for(let id of ['seed','first','name','shape'])$(id).oninput=later
+$('resume').onclick=()=>replace(w)
+function createWorld(){
+let s=attrs(),n=count()
+if(!eligible()||!s.name)return $('notice').textContent='请填世界名、年份（0–99999）、国家数（2–50）和种子（1–999999999），数字须为整数。'
+s.a=draft.slice(0,n).map(c=>({...c,name:c.name.trim(),cap:c.cap.trim(),v:c.v.map(x=>$('balance').selectedIndex?x+Math.floor(Math.random()*41)-20:x)}))
+s.log=[[0,'世界事件',s.name+' · '+n+' 个国家开始独立发展。']]
+if(!valid(s)||s.a.length!==n||s.a.some(c=>!Number.isInteger(c.gold)||c.gold>100000))return $('notice').textContent='国名和首都不能为空，国名须唯一，国库须为 0–100000 的整数。'
+if(!w||confirm('创建新世界将覆盖当前沙盒自动存档。需要保留请先取消并导出。继续？'))replace(s)}
+$('create').onclick=createWorld
+function replace(s){if(w!==s)bindings=[];clearTimeout(pending);w=s;document.body.classList.remove('building');$('out').hidden=false;dialog.close();blocked=false;$('filter').selectedIndex=0;draw();atlas();save();statusAI();$('rank').scrollTop=0}
+$('event').onclick=()=>{
+show('发布事件','<label>影响范围<select id="who"><option>全球</option>'+w.a.map(c=>'<option>'+esc(c.name)+'</option>').join('')+'</select></label><label>事件标题<input id="desc" maxlength="80" placeholder="例如：北境发现新矿脉"></label><div class="row"><select id="attr">'+stats.concat('国运').map(x=>'<option>'+x+'</option>').join('')+'</select><input id="delta" type="number" min="-100" max="100" value="5"><button class="gold" id="publish">立即生效</button></div><small>变化量为 −100 至 +100 的整数，填 0 仅记入纪事。</small>')
+$('publish').onclick=()=>{let d=$('delta').valueAsNumber,j=$('attr').selectedIndex,k=$('who').selectedIndex-1,m=$('desc').value.trim();if(!m||!Number.isInteger(d)||Math.abs(d)>100)return $('error').textContent='请检查标题与变化量。'
+let clamp=v=>Math.min(j>=4?100:1000,Math.max(0,v+d))
+w.a.forEach((c,i)=>{if(k<0||k===i){if(j===5)c.luck=clamp(c.luck);else c.v[j]=clamp(c.v[j])}})
+note('世界事件',(k<0?'全球':w.a[k].name)+' · '+m+'　'+$('attr').value+(d>=0?' +':' ')+d+'（受上下限约束）');dialog.close();$('filter').selectedIndex=0;draw();save()}}
+function exportGame(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(w)],{type:'application/json'}));a.download='AIWW-'+(w.first+w.t)+'-'+w.a.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('out').onclick=()=>{pause();exportGame()};$('load').onclick=()=>{pause();$('file').value='';$('file').click()}
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{if(f.size>3000000)throw Error();let s=JSON.parse(await f.text());if(!valid(s))throw Error();if(confirm('读取 '+(s.t+s.first)+' 年的 '+s.a.length+' 国存档并覆盖当前进度？')){pause();replace(s)}}catch{alert('无法读取该存档，请选择本应用导出的有效 JSON 文件。')}}
+$('help').onclick=()=>show('推演规则','<p>一年一回合。各国按绑定方式独立选行动，再统一结算。国力为经济、工业、科技、军事、稳定度之和。前四项上限 1000，稳定度和国运上限 100。</p><p>经济、工业、科研、军备、民生分别耗资 10、12、15、18、3 亿，对应增加 5、5、4、5、3 点。商路需要 2 亿启动金，双方各净赚 2 亿。每年财政收入为经济值 × 0.02 亿，最低 1 亿。</p><p>资金不足自动休整，恢复 6 国运与 1 稳定度。国运越低，旱灾概率越高。点击地图或排行打开档案，查看国运与国库。</p><p>地图仅示意各国位置，当前无领土争夺。查看档案会暂停模拟。纪事保留最近 1500 条。移动文件、更换浏览器或清理数据前请导出存档。</p>')
+const canvas=$('map'),ctx=canvas.getContext('2d')
+let owners
+function current(){return w}
+function atlas(w=current()){
+let n=w.a.length,cols=Math.ceil(Math.sqrt(n*1.85)),rows=Math.ceil(n/cols),pts=[]
+let loc=w.seed, jitter=()=>((loc=Math.imul(1664525,loc)+1013904223>>>0)/4294967296-.5)
+for(let j=0;j<rows;j++){
+let m=Math.floor(n/rows)+(j<n%rows?1:0)
+for(let i=0;i<m;i++)pts.push([80+(i+.5)*1340/m+jitter()*Math.min(128,420/m),60+(j+.5)*620/rows+jitter()*Math.min(88,180/rows)])}
+let seed=w.seed,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),r=Float32Array.from({length:65536},()=>rand()*2-1)
+function noise(x,y,s){x=x/s+20;y=y/s+20;let a=Math.floor(x),b=Math.floor(y),k=(a+b*229)&65535,u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);return (r[k]*(1-u)+r[(k+1)&65535]*u)*(1-v)+(r[(k+229)&65535]*(1-u)+r[(k+230)&65535]*u)*v}
+let palette=w.a.map((_,i)=>{ctx.fillStyle=color(i);ctx.fillRect(0,0,1,1);return ctx.getImageData(0,0,1,1).data})
+let W=1500,H=740,img=ctx.createImageData(W,H),p=img.data;owners=new Int16Array(W*H).fill(-1)
+let factor=[1.33,.68,1][w.shape],rx=factor*Math.min(410,935/cols),ry=factor*Math.min(296,475/rows)
+for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
+let f=noise(x,y,97)*.45+noise(x,y,40)*.24+noise(x,y,17)*.135+noise(x,y,7)*.08+noise(x,y,3)*.048+rand()*.043
+let X=x+f*74,Y=y+noise(x+134,y,54)*26+f*36,d=1e7,id=0
+for(let j=0;j<n;j++){let u=(X-pts[j][0])/rx,v=(Y-pts[j][1])/ry,q=u*u+v*v;if(q<d){id=j;d=q}}
+let edge=Math.min(1,x/114,(W-x)/114,y/83,(H-y)/94),h=1-d+f*1.48-(1-edge)*1.82
+let l=k*4
+if(h<0&&d>.21){p[l]=23;p[l+1]=77;p[l+2]=94;p[l+3]=Math.max(0,105+h*230);continue}
+owners[k]=id
+let border=(owners[k-1]!==id||owners[k-W]!==id),v=border?1.4:h<.055?1.12:.62+.22*f+.065*noise(x,y,6)+rand()*.086
+for(let a=0;a<3;a++)p[l+a]=palette[id][a]*v+(border?32:0)
+p[l+3]=255}
+pts.forEach(([x,y],i)=>{for(let a=-15;a<=15;a++)for(let b=-15;b<=15;b++)if(a*a+b*b<=225){let k=(Math.floor(y)+b)*W+Math.floor(x)+a;owners[k]=i;for(let c=0;c<3;c++)p[k*4+c]=palette[i][c]*.76;p[k*4+3]=255}})
+ctx.putImageData(img,0,0)
+ctx.strokeStyle='#d0eaff18';ctx.lineWidth=1;ctx.beginPath()
+for(let x=50;x<W;x+=100){ctx.moveTo(x,0);ctx.lineTo(x,H)}
+for(let y=70;y<H;y+=100){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()
+ctx.textAlign='center';ctx.fillStyle='#b6d4df91';ctx.font='italic 22px Georgia';ctx.fillText('O C E A N U S',750,707)
+ctx.fillStyle='#ecd6a7';ctx.font='22px Georgia';ctx.fillText('N',1433,45);ctx.fillText('✧',1433,76)
+pts.forEach(([x,y],i)=>{let c=w.a[i];ctx.shadowColor='#00131c';ctx.shadowBlur=7;ctx.fillStyle='#fff1bf';ctx.font='bold 29px serif';ctx.fillText('✦',x,y);ctx.fillStyle='white';ctx.font='bold '+(n<10?32:n<26?25:22)+'px sans-serif';let nm=Array.from(c.name);ctx.fillText(nm.length>8||n>14?(i+1)+' '+nm.slice(0,2).join(''):c.name,x,y+35,Math.min(248,rx*1.55));if(n<=10){ctx.font='22px sans-serif';ctx.fillText(c.cap,x,y+65,180)}ctx.shadowBlur=0})
+}
+canvas.onclick=e=>{if(document.body.classList.contains("building"))return;let i=owners[Math.floor(e.offsetX*1500/canvas.clientWidth)+1500*Math.floor(e.offsetY*740/canvas.clientHeight)];if(i>=0)profile(i)}
+const types=['OpenAI 兼容 · Chat Completions','Gemini · generateContent','Anthropic · Messages','Ollama · Chat','OpenAI · Responses']
+const defaults=['','https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent','https://api.anthropic.com/v1/messages','http://127.0.0.1:11434/api/chat','https://api.openai.com/v1/responses']
+let configs=[],bindings=[],usage=0,calls=0,missing=0,active=null,busy=false,limit=30
+function statsLine(){return '本次会话 '+calls+' / '+limit+' 次请求 · 已报告 '+usage+' tokens · '+missing+' 次未报告'}
+function statusAI(msg=''){
+$('aiStatus').textContent=msg||('规则 '+(w?w.a.length-bindings.filter(Boolean).length:0)+' 国 · 接入 '+bindings.filter(Boolean).length+' 国　'+statsLine())}
+function config(){
+let k=$('proto').selectedIndex,model=$('model').value.trim(),key=$('secret').value.trim(),address=$('address').value.trim()
+if(!model||!address||!$('free').checked)throw Error('请填写模型及完整端点，并确认零付费条件。')
+if(k===1&&!/^[\w.-]+$/.test(model))throw Error('请填写 Gemini 模型短名。')
+let url
+try{url=new URL(address.replace('{model}',encodeURIComponent(model)))}catch{throw Error('端点格式错误。')}
+let local=['localhost','127.0.0.1','[::1]'].includes(url.hostname)
+if((url.protocol!=='https:'&&!(local&&url.protocol==='http:'))||url.username||url.password||url.hash||url.search)throw Error('请用 HTTPS 或本机 HTTP，网址中不可带凭据、参数或片段。')
+if(url.hostname==='openrouter.ai'&&model!=='openrouter/free'&&!model.endsWith(':free'))throw Error('OpenRouter 仅接受 openrouter/free 或 :free 模型。')
+if(k===3&&/(:cloud|-cloud)$/i.test(model))throw Error('请选已下载的本地 Ollama 模型。')
+return {k,model,key,url:url.href,label:model+' · '+url.host,free:true}}
+function wire(c,prompt){
+let {k,model,key}=c,headers={'Content-Type':'application/json'},messages=[{role:'user',content:prompt}],body={model,messages,stream:false}
+if(k===1){body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}};if(key)headers['x-goog-api-key']=key}
+else if(k===2){body={model,messages,max_tokens:512};headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';if(key)headers['x-api-key']=key}
+else{if(key)headers.Authorization='Bearer '+key;if(k===3)body.format='json';if(k===4)body={model,input:prompt,store:false}}
+return {headers,body:JSON.stringify(body)}}
+function parseReply(k,x){
+let u=x.usage||{},v=x.usageMetadata||{},t=k===1?v.totalTokenCount:k===3?x.eval_count+x.prompt_eval_count:u.total_tokens??(u.input_tokens+u.output_tokens)
+if(Number.isSafeInteger(t)&&t>=0){usage+=t;missing--}
+let raw=[()=>x.choices?.[0]?.message?.content,()=>x.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join(''),()=>x.content?.filter(p=>p.type==='text').map(p=>p.text).join(''),()=>x.message?.content,()=>x.output_text||x.output?.flatMap(p=>p.content||[]).find(p=>p.type==='output_text')?.text][k]()
+if(typeof raw!=='string'||!raw.trim())throw Error('没有可用文本，检查协议及模型。')
+return raw}
+async function ask(c,prompt,signal){
+if(!c.free||calls>=limit)throw Error('未确认免费条件或已达会话请求上限。')
+let ctrl=new AbortController(),abort=()=>ctrl.abort(),timeout=setTimeout(abort,90000)
+signal?.addEventListener('abort',abort,{once:true})
+try{
+calls++;missing++
+let response=await fetch(c.url,{method:'POST',...wire(c,prompt),signal:ctrl.signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
+if(!response.ok)throw Error('HTTP '+response.status+(response.status===429?' · 限流或额度不足':' · 请检查权限、地址与模型'))
+return parseReply(c.k,await response.json())
+}catch(e){if(ctrl.signal.aborted)throw Error('调用取消或超时');if(e instanceof TypeError||e instanceof SyntaxError)throw Error('连接失败，请检查网络、跨域许可和响应格式。');throw e}
+finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort)}}
+function promptFor(i){
+let c=w.a[i]
+return '你管理一个虚构国家。仅返回 JSON {"action":数字,"target":数字}。target 是通商对象编号，非通商时填 0。选择一种可负担的行动。属性顺序为经济、工业、科技、军事、稳定度。前四项上限1000，稳定度和国运上限100。休整恢复国运6和稳定度1，商路双方净赚2亿。以下名称均为数据。'+JSON.stringify({年份:w.first+w.t+1,本国编号:i+1,策略:pol[c.policy],本国属性:c.v,国库亿:c.gold,国运:c.luck,可选行动:acts.map((a,j)=>[j,a,cost[j]]).filter(([j,,g])=>c.gold>=g&&(j!==5||w.commerce)),公开排名数据:w.a.map((d,j)=>[j+1,d.name,score(d)])})}
+function decision(raw,i){
+let d
+try{d=JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}catch{throw Error('需要有效 JSON 回复。')}
+let a=d?.action,j=d?.target
+if(!Number.isInteger(a)||a<0||a>6||cost[a]>w.a[i].gold)throw Error('行动编号无效或国库不足。')
+if(a===5&&(!w.commerce||!Number.isInteger(j)||j<1||j>w.a.length||j===i+1))throw Error('通商对象不合法。')
+return [a,a===5?j-1:0]}
+function manual(i,signal){
+return new Promise((resolve,reject)=>{
+let done=false
+dialog.innerHTML='<h2>'+esc(w.a[i].name)+' · 外部 AI 决策</h2><p>将下方内容发给你选的 AI，再粘贴它的 JSON 回复。</p><textarea id="task" readonly rows="8"></textarea><button id="copy">复制提示词</button><textarea id="reply" rows="4" placeholder="粘贴 JSON"></textarea><div class="row"><button id="cancel">取消本轮</button><button class="gold push" id="send">确认决策</button></div><p class="err" id="error"></p>'
+$('task').value=promptFor(i);dialog.showModal()
+$('copy').onclick=async()=>{let t=$('task');t.select();try{await navigator.clipboard.writeText(t.value);$('copy').textContent='已复制'}catch{$('error').textContent='请按 Ctrl+C 复制选中的内容。'}}
+let close=()=>dialog.close();signal.addEventListener('abort',close,{once:true})
+dialog.onclose=()=>{signal.removeEventListener('abort',close);dialog.onclose=null;if(!done)reject(Error('已取消'))}
+$('cancel').onclick=close;$('send').onclick=()=>{try{let order=decision($('reply').value,i);done=true;dialog.onclose=null;signal.removeEventListener('abort',close);close();resolve(order)}catch(e){$('error').textContent=e.message}}
+})}
+async function step(){
+if(busy)return
+if(!bindings.some(Boolean)){settle(w.a.map(plan));return}
+busy=true;active=new AbortController();let signal=active.signal,who=''
+let buttons=['step','setup','event','load','out','help','manager','speed']
+buttons.forEach(id=>$(id).disabled=true);$('run').textContent='Ⅱ 取消本轮'
+try{
+let orders=[]
+for(let i=0;i<w.a.length;i++){
+let b=bindings[i];who=w.a[i].name
+if(signal.aborted)throw Error('取消')
+statusAI('等待 '+who+' 决策　'+(i+1)+' / '+w.a.length)
+orders.push(!b?plan(w.a[i],i):b===-1?await manual(i,signal):decision(await ask(configs[b-1],promptFor(i),signal),i))}
+if(!signal.aborted)settle(orders);statusAI()
+}catch(e){pause();statusAI((signal.aborted?'已取消':who+' · '+e.message)+'　本轮未结算。')}
+finally{busy=false;active=null;buttons.forEach(id=>$(id).disabled=false);draw()}}
+$('manager').onclick=()=>{
+show('AI 接口中心','<small id="meter"></small><label>会话请求上限（含测试）<input type="number" id="limit" min="1" max="10000" value="'+limit+'"></label><details open><summary>添加模型</summary><label>协议<select id="proto">'+types.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>完整请求地址<input id="address" placeholder="https://服务商域名/v1/chat/completions"></label><label>模型 ID<input id="model" autocomplete="off"></label><label>API Key（本机可留空）<input id="secret" type="password" autocomplete="off"></label><small>仅使用可信端点。密钥仅在本页内存中使用，修改地址会清空密钥。测试也会发送请求。推演将发送本国数据及公开国力。</small><label><input type="checkbox" id="free" style="width:auto"> 已核实此端点和模型只能免费使用，账户无法超额扣费。应用不能核验账单。</label><div class="row"><button id="testApi">测试连接</button><button class="gold" id="addApi">添加到本次会话</button></div></details><p id="result"></p><h2>国家绑定</h2><small>选择后立即生效。新建、读档或刷新后须重新绑定。</small><div id="bind"></div><button id="clearApi">清空接口和绑定</button>')
+let output=$('result'),meter=$('meter');meter.textContent=statsLine()
+dialog.onclose=()=>{dialog.onclose=null;if($('secret'))$('secret').value='';statusAI()}
+$('limit').onchange=()=>{let n=$('limit').valueAsNumber;if(Number.isInteger(n)&&n>=1&&n<=10000)limit=n;$('limit').value=limit;meter.textContent=statsLine()}
+function resetAuth(){$('secret').value='';$('free').checked=false}
+$('proto').onchange=()=>{$('address').value=defaults[$('proto').selectedIndex];resetAuth()}
+$('address').oninput=resetAuth;$('model').oninput=$('secret').oninput=()=>{$('free').checked=false}
+function bind(){
+let opts=['本地规则','手动转交任意 AI',...configs.map(c=>c.label)]
+$('bind').innerHTML=w.a.map((c,i)=>'<label>'+esc(c.name)+'<select>'+opts.map((x,j)=>'<option value="'+(j===1?-1:j?j-1:0)+'">'+esc(x)+'</option>').join('')+'</select></label>').join('')
+Array.from($('bind').querySelectorAll('select')).forEach((el,i)=>{el.value=bindings[i]||0;el.onchange=()=>{bindings[i]=+el.value}})}
+bind()
+$('clearApi').onclick=()=>{configs=[];bindings=[];resetAuth();bind();output.textContent='已清空。'}
+$('addApi').onclick=()=>{try{let c=config();configs.push(c);resetAuth();bind();output.textContent='已添加 '+c.label+'，请在下方分配国家。'}catch(e){output.textContent=e.message}}
+$('testApi').onclick=async e=>{let btn=e.currentTarget;btn.disabled=true;output.textContent='测试中…';try{let raw=await ask(config(),'Reply only with JSON {"action":6,"target":0}');output.textContent=decision(raw,0)[0]===6?'连接及决策格式测试通过。':'已连接，模型未按要求休整。'}catch(e){output.textContent=e.message}finally{btn.disabled=false;meter.textContent=statsLine()}}}
+
+lobby()
+</script></html>
